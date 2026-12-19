@@ -1,0 +1,43 @@
+Meeting Title: CampusConnect Project - Sprint Planning
+Date: 16 December 2026
+Attendees: Aisha (Team Lead), Rohan (Backend), Priya (UI/UX), Karthik (Integration)
+
+Aisha: Thanks for joining. We need to lock the plan for the CampusConnect student portal. Let's start with the backend.
+
+Rohan: I looked at Django and Flask. Flask is lighter and all of us already know it.
+
+Aisha: Agreed. Final decision: we will build the backend with Flask.
+
+Priya: What about storage? Setting up a database server will slow us down.
+
+Karthik: For the prototype we can keep data in browser local storage.
+
+Aisha: Yes, confirmed. No database for the prototype, we use browser local storage. Rohan, can you build the login and registration API?
+
+Rohan: Sure. I will finish the login and registration API by Friday, 18 December.
+
+Priya: I will design the dashboard wireframes by Monday, 21 December.
+
+Aisha: Great. Karthik, please set up the GitHub repository and branch rules.
+
+Karthik: I'll set up the GitHub repository and branch rules by 17 December.
+
+Aisha: I will write the project synopsis document by 23 December.
+
+Priya: I can also prepare the test cases for the portal.
+
+Aisha: Good, Priya owns the test cases. We have not fixed a date for that yet.
+
+Rohan: We also need a demo video before the review. Someone has to record it by 30 December.
+
+Aisha: True. Let's decide who takes it later.
+
+Karthik: Maybe we could add a voice input feature too?
+
+Priya: It's an interesting idea, but let's think about it after the core features work.
+
+Rohan: One open issue: where do we host the application? The college server has not been approved yet.
+
+Aisha: We can't settle hosting today. It stays open until the lab coordinator replies.
+
+Aisha: Our follow-up meeting is on Tuesday, 22 December at 4 PM. Thanks, everyone.

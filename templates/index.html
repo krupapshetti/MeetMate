@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MeetMate - Meeting-to-Action Assistant</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M10 6h11M10 12h11M10 18h11M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 18H4v-7h16v7h-3M7 14h10v7H7z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+</svg>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><span class="logo">M</span><div><strong>MeetMate</strong><small>Meeting to Action</small></div></div>
+  <nav>
+    <a href="#overview"><svg class="icon"><use href="#i-grid"/></svg>Overview</a>
+    <a href="#new"><svg class="icon"><use href="#i-plus"/></svg>New Meeting</a>
+    <a href="#summary"><svg class="icon"><use href="#i-file"/></svg>Meeting Summary</a>
+    <a href="#decisions"><svg class="icon"><use href="#i-check"/></svg>Decisions</a>
+    <a href="#tasks"><svg class="icon"><use href="#i-list"/></svg>Action Items</a>
+    <a href="#clarifications"><svg class="icon"><use href="#i-help"/></svg>Clarifications<span class="badge" id="clarBadge" hidden></span></a>
+    <a href="#followups"><svg class="icon"><use href="#i-next"/></svg>Follow-ups</a>
+  </nav>
+  <p class="side-foot">M1-P2 &middot; AI-Powered Meeting-to-Action Assistant</p>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <button class="btn ghost menu" id="menuBtn" aria-label="Open menu"><svg class="icon"><use href="#i-menu"/></svg></button>
+    <div class="page-title"><h1 id="pageTitle">Overview</h1><small id="meetingLabel"></small></div>
+    <span class="mode" id="modeChip">Checking server...</span>
+    <button class="btn ghost" id="downloadBtn"><svg class="icon"><use href="#i-download"/></svg><span>JSON</span></button>
+    <button class="btn ghost" id="printBtn"><svg class="icon"><use href="#i-print"/></svg><span>Print / PDF</span></button>
+  </header>
+
+  <div class="demo-banner" id="demoBanner" hidden>
+    <strong>DEMO MODE</strong> No Gemini API key is configured. Only the sample transcript works, and its results are prepared examples, not live AI analysis.
+  </div>
+
+  <main>
+    <section class="page" id="page-overview"></section>
+
+    <section class="page" id="page-new" hidden>
+      <form class="card form" id="meetingForm" novalidate>
+        <div class="row">
+          <label>Meeting title<input id="title" maxlength="200" placeholder="e.g. Sprint planning"></label>
+          <label>Meeting date<input id="date" type="date"></label>
+        </div>
+        <label>Meeting transcript<textarea id="transcript" rows="16" placeholder="Paste the transcript here, for example:&#10;Aisha: Rohan, can you finish the API by Friday?"></textarea></label>
+        <div class="counter" id="counter">0 characters</div>
+        <div class="actions">
+          <label class="btn secondary" tabindex="0" id="uploadLabel">Upload .txt<input type="file" id="file" accept=".txt,text/plain" hidden></label>
+          <button type="button" class="btn secondary" id="sampleBtn">Load sample</button>
+          <button type="button" class="btn ghost" id="clearBtn">Clear</button>
+          <button type="submit" class="btn primary push" id="analyzeBtn">Analyze Meeting</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="page" id="page-summary" hidden></section>
+    <section class="page" id="page-decisions" hidden></section>
+    <section class="page" id="page-tasks" hidden></section>
+    <section class="page" id="page-clarifications" hidden></section>
+    <section class="page" id="page-followups" hidden></section>
+  </main>
+</div>
+
+<dialog id="editDialog">
+  <form id="editForm" class="form">
+    <h2>Edit task</h2>
+    <label>Task<input id="editTitle" required maxlength="300"></label>
+    <label>Owner<input id="editOwner" maxlength="100" placeholder="Unassigned"></label>
+    <label>Deadline<input id="editDeadline" maxlength="100" placeholder="Not specified"></label>
+    <label>Status<select id="editStatus"><option value="pending">Pending</option><option value="completed">Completed</option></select></label>
+    <label>Notes<textarea id="editNotes" rows="3" maxlength="500"></textarea></label>
+    <div class="actions">
+      <button type="button" class="btn ghost push" id="cancelEdit">Cancel</button>
+      <button type="submit" class="btn primary">Save changes</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="overlay" id="loading" hidden>
+  <div class="card loader"><div class="spinner"></div><strong>Analyzing your meeting...</strong><p>The agents are extracting decisions, tasks and deadlines.</p></div>
+</div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div id="report"></div>
+
+<script type="application/json" id="sampleData">{{ sample|tojson }}</script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
